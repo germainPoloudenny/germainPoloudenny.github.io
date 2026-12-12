@@ -16,10 +16,13 @@ sont publiés automatiquement sur `origin/main` du portfolio. GitHub Pages doit
 ensuite terminer son déploiement : ce n’est pas une diffusion instantanée.
 Le manuscrit privé et les autres changements Git ne sont jamais indexés.
 
-Une erreur réseau, des changements locaux étrangers ou une branche divergente
-suspendent la publication et sont signalés dans les journaux du gestionnaire et
-dans `.publication-state.json` (non versionné). Une nouvelle tentative a lieu au
-passage suivant. Ne pas considérer l’état `generated` comme une publication.
+Une erreur réseau, des changements indexés, une modification manuelle des
+fichiers du tome ou une branche divergente suspendent la publication et sont
+signalés dans les journaux du gestionnaire et dans `.publication-state.json`
+(non versionné). Les modifications locales non indexées en dehors des fichiers
+du tome sont conservées et la publication se poursuit. Une nouvelle tentative a
+lieu au passage suivant après un échec. Ne pas considérer l’état `generated`
+comme une publication.
 
 Commandes manuelles :
 

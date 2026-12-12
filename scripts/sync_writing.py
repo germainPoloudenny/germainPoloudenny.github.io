@@ -124,9 +124,11 @@ def check_git_state(state):
         raise ValueError('Publication automatique suspendue : la branche du portfolio doit être main.')
     if git('diff', '--cached', '--name-only'):
         raise ValueError('Publication automatique suspendue : des fichiers sont déjà indexés par vous.')
-    changed = set(filter(None, (git('diff', '--name-only') + '\n' + git('ls-files', '--others', '--exclude-standard')).splitlines()))
-    for name in changed:
-        if name not in ARTIFACTS or state.get('generatedFiles', {}).get(name) != sha(SITE / name):
+    modified = git('diff', '--name-only', '--', *ARTIFACTS).splitlines()
+    untracked = git('ls-files', '--others', '--exclude-standard', '--', *ARTIFACTS).splitlines()
+    for name in modified + untracked:
+        path = SITE / name
+        if not path.is_file() or state.get('generatedFiles', {}).get(name) != sha(path):
             raise ValueError(f'Publication automatique suspendue : modification locale à préserver ({name}).')
 
 def publish():
