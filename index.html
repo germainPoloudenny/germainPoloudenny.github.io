@@ -22,7 +22,7 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="img/favicon-gp.svg?v=20261029">
   <link rel="preload" href="fonts/lmroman10-regular.otf" as="font" type="font/otf" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261029">
+  <link rel="stylesheet" href="styles.css?v=20261223">
 </head>
 <body>
   <div class="background-accent" aria-hidden="true"></div>
@@ -320,15 +320,20 @@
         <h2>Hobbies</h2>
       </div>
       <div class="grid hobbies-grid">
-        <a class="card hobby-card hobby-card-link" href="https://www.imdb.com/fr/user/ur204766750/ratings/?ref_=up_nv_rat" target="_blank" rel="noreferrer noopener">
-          <div class="hobby-header">
+        <div class="card hobby-card">
+          <div class="hobby-header hobby-header-with-links">
             <h3>Œuvres audiovisuelles</h3>
-            <span class="hobby-link imdb-link">
-              <img class="imdb-logo" src="img/imdb.png" alt="IMDb">
-              <span class="sr-only">IMDb</span>
-            </span>
+            <div class="hobby-links">
+              <a class="hobby-link" href="https://www.imdb.com/fr/user/ur204766750/ratings/?ref_=up_nv_rat" target="_blank" rel="noreferrer noopener" title="IMDb">
+                <img class="imdb-logo" src="img/imdb.png" alt="IMDb">
+              </a>
+              <a class="hobby-link" href="https://letterboxd.com/Ayzikin/" target="_blank" rel="noreferrer noopener" title="Letterboxd">
+                <!-- Logo officiel, sans retouche : https://letterboxd.com/about/brand/ -->
+                <img class="letterboxd-logo" src="img/letterboxd.svg" alt="Letterboxd">
+              </a>
+            </div>
           </div>
-        </a>
+        </div>
         <a class="card hobby-card hobby-card-link" href="https://www.goodreads.com/user/show/166970247-germain" target="_blank" rel="noreferrer noopener">
           <div class="hobby-header">
             <h3>Lecture</h3>

@@ -215,10 +215,14 @@ video.media-frame { background: #111; }
 .hobby-card { display: block; padding: 12px 0; border-bottom: 1px solid var(--border); }
 .hobby-card-link { text-decoration: none; }
 .hobby-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 34px; }
+.hobby-header-with-links { flex-wrap: wrap; row-gap: 6px; }
+.hobby-header-with-links h3 { flex: 1 1 min-content; }
 .hobby-card h3 { font-size: 1.1rem; }
 .hobby-link { display: inline-flex; align-items: center; gap: 7px; }
+.hobby-links { display: flex; align-items: center; gap: 8px; flex: none; margin-left: auto; }
 .goodreads-logo { height: 24px; width: auto; }
 .imdb-logo { height: 22px; width: auto; }
+.letterboxd-logo { height: 32px; width: auto; }
 .video-games-logo { height: 32px; width: auto; }
 .writing-pdf-stack { display: block; position: relative; width: 33px; height: 33px; flex: none; }
 .writing-pdf-stack img { position: absolute; width: 26px; height: 30px; object-fit: contain; }
