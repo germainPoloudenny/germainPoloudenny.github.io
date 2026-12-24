@@ -113,13 +113,14 @@
           const articleId = writing.id ? ` id="${escapeHtml(writing.id)}"` : '';
           const cover = `<img class="writing-cover" src="${writing.cover}" alt="Page de couverture de ${escapeHtml(writing.title)}">`;
           const coverBlock = writing.pdf
-            ? `<a class="writing-cover-link" href="${writing.pdf}" target="_blank" rel="noreferrer noopener" aria-label="Lire ${escapeHtml(writing.title)}">${cover}</a>`
+            ? `<a class="writing-cover-link" href="nul-n-ecrira-ma-fin.html#prologue" aria-label="Lire le début de ${escapeHtml(writing.title)}">${cover}</a>`
             : `<div class="writing-cover-link">${cover}</div>`;
           const meta = writing.genre
             ? `<div class="meta"><span class="pill">${writing.genre}</span></div>`
             : '';
           const actions = writing.pdf
-            ? `<div class="writing-actions">
+            ? `<div class="writing-actions" style="flex-wrap: wrap">
+                <a class="paper-link" href="nul-n-ecrira-ma-fin.html#prologue">Lire les deux premiers chapitres</a>
                 <a class="paper-link writing-action pdf-action" href="${writing.pdf}" target="_blank" rel="noreferrer noopener" aria-label="Ouvrir le PDF de ${escapeHtml(writing.title)}">
                   <img class="pdf-action-logo" src="img/pdf-document.png" alt="" aria-hidden="true">
                 </a>
