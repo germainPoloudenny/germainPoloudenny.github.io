@@ -173,18 +173,21 @@
     });
   </script>
   <script type="module">
-    import { createPictorialBlurSurface, DEFAULT_SCENE_PICTORIAL_LEVEL } from './scripts/pictorial-blur.js';
+    import { createPictorialBlurSurface, DEFAULT_SCENE_PICTORIAL_LEVEL } from './scripts/pictorial-blur.js?v=ad05c7d';
 
     const cover = document.querySelector('#lym-tome-1 .writing-cover');
     if (cover) {
       const surface = createPictorialBlurSurface();
-      const observer = new ResizeObserver(([entry]) => {
-        const { width, height } = entry.contentRect;
+      function paintCover() {
+        const width = cover.clientWidth;
+        const height = cover.clientHeight;
         if (width && height) {
           cover.style.filter = surface.update(DEFAULT_SCENE_PICTORIAL_LEVEL, width, height);
         }
-      });
-      observer.observe(cover);
+      }
+      if (cover.complete) paintCover();
+      else cover.addEventListener('load', paintCover, { once: true });
+      new ResizeObserver(paintCover).observe(cover);
     }
   </script>
 </body>
