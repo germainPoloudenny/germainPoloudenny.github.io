@@ -23,7 +23,6 @@ run_powershell() {
 run_powershell
 
 destination_relatives="
-pdf/les-esclaves-t1-astre-noir.pdf
 data/les-esclaves-astre-noir.js
 img/les-esclaves-astre-noir.png
 img/lym-tome1.png

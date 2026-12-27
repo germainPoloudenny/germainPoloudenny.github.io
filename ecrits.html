@@ -44,7 +44,7 @@
   </main>
 
   <script src="scripts/legacy-writing-links.js?v=7d0ef740ba47"></script>
-  <script src="data/les-esclaves-astre-noir.js?v=59cb56eee770c89bf0e6c920"></script>
+  <script src="data/les-esclaves-astre-noir.js?v=19a8a6d91980d3fce8e8dc92"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       document.body.classList.add('js');
@@ -88,7 +88,6 @@
           cover: `img/les-esclaves-astre-noir.png?v=${requiredWritingValue('assetVersion')}`,
           title: requiredWritingValue('title'),
           genre: requiredWritingGenre('lesEsclaves'),
-          pdf: `pdf/les-esclaves-t1-astre-noir.pdf?v=${requiredWritingValue('assetVersion')}`,
           backCover: requiredWritingValue('backCover')
         }
       ];
@@ -106,28 +105,20 @@
         writingsList.innerHTML = writings.map((writing) => {
           const articleId = writing.id ? ` id="${escapeHtml(writing.id)}"` : '';
           const cover = `<img class="writing-cover" src="${writing.cover}" alt="Page de couverture de ${escapeHtml(writing.title)}">`;
-          const coverBlock = writing.pdf
-            ? `<a class="writing-cover-link" href="nul-n-ecrira-ma-fin.html#prologue" aria-label="Lire le début de ${escapeHtml(writing.title)}">${cover}</a>`
-            : `<div class="writing-cover-link">${cover}</div>`;
+          const coverBlock = `<a class="writing-cover-link" href="nul-n-ecrira-ma-fin.html#prologue" aria-label="Lire le début de ${escapeHtml(writing.title)}">${cover}</a>`;
           const meta = writing.genre
             ? `<div class="meta"><span class="pill">${writing.genre}</span></div>`
             : '';
-          const actions = writing.pdf
-            ? `<div class="writing-actions" style="flex-wrap: wrap">
+          const actions = `<div class="writing-actions" style="flex-wrap: wrap">
                 <a class="paper-link" href="nul-n-ecrira-ma-fin.html#prologue">Lire les deux premiers chapitres</a>
-                <a class="paper-link writing-action pdf-action" href="${writing.pdf}" target="_blank" rel="noreferrer noopener" aria-label="Ouvrir le PDF de ${escapeHtml(writing.title)}">
-                  <img class="pdf-action-logo" src="img/pdf-document.png" alt="" aria-hidden="true">
-                </a>
-              </div>`
-            : '';
+                <a class="paper-link" href="nul-n-ecrira-ma-fin.html#suite">Demander le roman complet</a>
+              </div>`;
           const backCover = writing.backCover
             ? `<p>${escapeHtml(writing.backCover)}</p>`
             : '';
 
-          const isPreviewOnly = !writing.pdf && !writing.genre && !writing.backCover;
-
           return `
-            <article${articleId} class="card writing-card${isPreviewOnly ? ' writing-card-preview' : ''}">
+            <article${articleId} class="card writing-card">
               ${coverBlock}
               <div class="writing-content">
                 ${meta}

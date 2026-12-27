@@ -10,3 +10,7 @@ __pycache__/
 .publication-state.json
 .publication-state.json.tmp
 .publication.lock
+les-esclaves-*.pdf
+les-esclaves-*.epub
+nul-n-ecrira-ma-fin*.pdf
+nul-n-ecrira-ma-fin*.epub

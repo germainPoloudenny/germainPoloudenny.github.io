@@ -48,7 +48,39 @@ class PublicationTests(unittest.TestCase):
         with patch.object(sync,'git',side_effect=lambda *args: 'main' if args[0]=='branch' else 'user-file.txt'):
             with self.assertRaisesRegex(ValueError,'indexés'): sync.check_git_state({})
     def test_future_publication_never_indexes_private_work(self):
-        self.assertEqual(set(sync.ARTIFACTS),{'ecrits.html', 'data/les-esclaves-astre-noir.js', 'img/les-esclaves-astre-noir.png', 'pdf/les-esclaves-t1-astre-noir.pdf'})
-        self.assertFalse(any('ouvrages' in path for path in sync.ARTIFACTS))
+        self.assertEqual(set(sync.ARTIFACTS), {'ecrits.html', 'data/les-esclaves-astre-noir.js', 'img/les-esclaves-astre-noir.png'})
+
+    def test_publication_requires_no_manuscript_and_ignores_private_edits(self):
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder) / 'Saga' / 'Tome'
+            inputs = work / 'text/input'
+            inputs.mkdir(parents=True)
+            (work / 'img').mkdir()
+            (work / 'img/couverture.png').write_bytes(b'\x89PNG\r\n\x1a\n')
+            (work.parent / 'metadata.yml').write_text('genres:\n  - Fantasy\n', encoding='utf-8')
+            (inputs / '4eme_de_couverture.txt').write_text('Résumé', encoding='utf-8')
+            data = sync.source_data(work)
+            (inputs / 'input_roman.txt').write_text('Texte privé', encoding='utf-8')
+            self.assertEqual(sync.source_data(work), data)
+            (inputs / '4eme_de_couverture.txt').write_text('Nouveau résumé', encoding='utf-8')
+            self.assertNotEqual(sync.source_data(work)['signature'], data['signature'])
+
+    def test_publication_rejects_residual_edition_or_download_link(self):
+        original = sync.SITE
+        with tempfile.TemporaryDirectory() as folder, patch.object(sync, 'SITE', Path(folder)):
+            for name in (sync.PAGE, sync.READER):
+                (sync.SITE / name).write_bytes((original / name).read_bytes())
+            sync.check_public_access()
+            (sync.SITE / 'pdf').mkdir()
+            for name in ('pdf/les-esclaves-t1-astre-noir.pdf', 'nul-n-ecrira-ma-fin.epub'):
+                path = sync.SITE / name
+                path.write_bytes(b'private')
+                with self.assertRaisesRegex(ValueError, 'privée'):
+                    sync.check_public_access()
+                path.unlink()
+            page = sync.SITE / sync.PAGE
+            page.write_bytes(page.read_bytes() + b'<a href="other.pdf?v=1">PDF</a>')
+            with self.assertRaisesRegex(ValueError, 'prélecture'):
+                sync.check_public_access()
 
 if __name__=='__main__': unittest.main()

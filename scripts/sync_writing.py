@@ -7,10 +7,8 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
-import tempfile
 import time
 
 SITE = Path(__file__).resolve().parents[1]
@@ -21,9 +19,9 @@ from ecritoire.server import publication_metadata, read_text, cover_path
 PUBLICATION_ID = 'les-esclaves-tome-1'
 DATA = 'data/les-esclaves-astre-noir.js'
 COVER = 'img/les-esclaves-astre-noir.png'
-PDF = 'pdf/les-esclaves-t1-astre-noir.pdf'
 PAGE = 'ecrits.html'
-ARTIFACTS = [DATA, COVER, PDF, PAGE]
+READER = 'nul-n-ecrira-ma-fin.html'
+ARTIFACTS = [DATA, COVER, PAGE]
 STATE = SITE / '.publication-state.json'
 
 def sha(path):
@@ -49,20 +47,21 @@ def read_genre(path):
 
 def source_data(work):
     meta = publication_metadata(work)
-    source = work / 'text/input/input_roman.txt'
     blurb = work / 'text/input/4eme_de_couverture.txt'
     cover = cover_path(work)
-    if not cover or not source.is_file() or not source.stat().st_size or not read_text(blurb).strip():
-        raise ValueError('Manuscrit, quatrième de couverture et couverture sont requis pour publier.')
+    summary = read_text(blurb).strip()
+    if not cover or not summary:
+        raise ValueError('Quatrième de couverture et couverture requises pour publier.')
+    image = cover.read_bytes()
+    if not image.startswith(b'\x89PNG\r\n\x1a\n'):
+        raise ValueError('La couverture publique doit être au format PNG.')
     genre = read_genre(work.parent / 'metadata.yml')
-    files = [source, blurb, cover, work / '.ecritoire-name.json', work.parent / 'metadata.yml',
-             WRITING / 'code/bin/build_book_export.py', WRITING / 'code/bin/root_roman_source.py', Path(__file__)]
-    files += sorted(p for p in (WRITING / 'code/exporter').rglob('*') if p.is_file())
-    signature = hashlib.sha256(json.dumps({'metadata': meta, 'genre': genre,
-        'inputs': [(str(p.relative_to(WRITING)) if p.is_relative_to(WRITING) else p.name, sha(p)) for p in files]
-    }, sort_keys=True).encode()).hexdigest()
     title = ' - '.join(v for v in [meta['saga_title'], meta['volume_title']] if v) + ' : ' + meta['book_title']
-    return dict(meta=meta, source=source, blurb=blurb, cover=cover, title=title, genre=genre, signature=signature)
+    # Only public fields influence publication. Never open the manuscript or run a book exporter.
+    signature = hashlib.sha256(json.dumps([title, genre, summary, hashlib.sha256(image).hexdigest()]).encode()).hexdigest()
+    inputs = [blurb, cover, work / '.ecritoire-name.json', work.parent / '.ecritoire-name.json', work.parent / 'metadata.yml']
+    return dict(summary=summary, image=image, title=title, genre=genre, signature=signature,
+                modified=max(path.stat().st_mtime for path in inputs if path.is_file()))
 
 def load_data():
     match = re.fullmatch(r'window\.portfolioWritingData = Object\.freeze\((.*)\);\s*', read_text(SITE / DATA), re.DOTALL)
@@ -70,7 +69,23 @@ def load_data():
         raise ValueError('Format des données publiques non reconnu.')
     return json.loads(match.group(1))
 
+def check_public_access():
+    page = read_text(SITE / PAGE)
+    reader = read_text(SITE / READER)
+    sections = re.findall(r'<section id="([^"]+)">', reader)
+    invitation = reader.partition('<section id="suite">')[2].partition('</section>')[0]
+    if (re.search(r'\.(?:pdf|epub)\b', page + reader, re.I)
+            or any(f'href="{READER}#{anchor}"' not in page for anchor in ('prologue', 'suite'))
+            or sections != ['prologue', 'partie', 'chapitre-1', 'chapitre-2', 'suite']
+            or 'href="mailto:' not in invitation):
+        raise ValueError('Extrait et demande de prélecture à vérifier.')
+    for pattern in ('les-esclaves-*', 'nul-n-ecrira-ma-fin*'):
+        for path in SITE.rglob(pattern):
+            if path.suffix.lower() in {'.pdf', '.epub'}:
+                raise ValueError(f'Édition privée à retirer du portfolio avant publication ({path.name}).')
+
 def verify_generated(data):
+    check_public_access()
     if load_data().get('sourceVersion') != data['signature']:
         raise ValueError('Le site ne correspond pas aux sources actuelles : synchronisation nécessaire.')
     state = json.loads(read_text(STATE)) if STATE.exists() else {}
@@ -80,37 +95,22 @@ def verify_generated(data):
     return state
 
 def generate(data, work):
-    previous = load_data()
-    reports = work / 'reports'
-    reports.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='portfolio-export-', dir=reports) as folder:
-        temporary = Path(folder)
-        snapshot = temporary / 'input.txt'
-        snapshot.write_bytes(data['source'].read_bytes())
-        output = temporary / 'roman.pdf'
-        command = [sys.executable, str(WRITING / 'code/bin/build_book_export.py'), '--work', str(work),
-                   '--input-file', str(snapshot), '--output-dir', str(temporary / 'html'),
-                   '--pdf-file', str(output), '--title', data['meta']['book_title'], '--include-cover']
-        result = subprocess.run(command, cwd=WRITING, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=240)
-        if result.returncode or not output.exists():
-            raise RuntimeError('Export PDF impossible : ' + (result.stderr or result.stdout)[-2500:])
-        if not output.read_bytes().startswith(b'%PDF-'):
-            raise ValueError('Export PDF invalide.')
-        if source_data(work)['signature'] != data['signature']:
-            raise ValueError('Le roman a changé pendant son export ; publication reportée au prochain passage.')
-        previous.update(title=data['title'], backCover=read_text(data['blurb']).strip(),
-                        assetVersion=data['signature'][:24], sourceVersion=data['signature'])
-        previous['genres']['lesEsclaves'] = data['genre']
-        page, count = re.subn(r'data/les-esclaves-astre-noir\.js(?:\?v=[a-f0-9]+)?',
-            'data/les-esclaves-astre-noir.js?v=' + previous['assetVersion'], read_text(SITE / PAGE))
-        if count != 1:
-            raise ValueError('La page doit référencer exactement une fois les données du roman.')
-        for name in ARTIFACTS:
-            (SITE / name).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(output, SITE / PDF)
-        shutil.copy2(data['cover'], SITE / COVER)
-        (SITE / DATA).write_text('window.portfolioWritingData = Object.freeze(' + json.dumps(previous, ensure_ascii=False, separators=(',', ':')) + ');\n', encoding='utf-8', newline='\n')
-        (SITE / PAGE).write_text(page, encoding='utf-8', newline='\n')
+    check_public_access()
+    genres = load_data()['genres']
+    genres['lesEsclaves'] = data['genre']
+    public = dict(backCover=data['summary'], assetVersion=data['signature'][:24], genres=genres,
+                  title=data['title'], sourceVersion=data['signature'])
+    page, count = re.subn(r'data/les-esclaves-astre-noir\.js(?:\?v=[a-f0-9]+)?',
+        DATA + '?v=' + public['assetVersion'], read_text(SITE / PAGE))
+    if count != 1:
+        raise ValueError('La page doit référencer exactement une fois les données du roman.')
+    if source_data(work)['signature'] != data['signature']:
+        raise ValueError('La fiche a changé pendant son export. Publication reportée au prochain passage.')
+    for name in ARTIFACTS:
+        (SITE / name).parent.mkdir(parents=True, exist_ok=True)
+    (SITE / COVER).write_bytes(data['image'])
+    (SITE / DATA).write_text('window.portfolioWritingData = Object.freeze(' + json.dumps(public, ensure_ascii=False, separators=(',', ':')) + ');\n', encoding='utf-8', newline='\n')
+    (SITE / PAGE).write_text(page, encoding='utf-8', newline='\n')
     return {name: sha(SITE / name) for name in ARTIFACTS}
 
 def git(*args):
@@ -135,7 +135,7 @@ def publish():
     # Never git add -A; never commit the private writing repository.
     git('add', '--', *ARTIFACTS)
     if git('diff', '--cached', '--name-only'):
-        git('commit', '-m', 'Écrire : actualise le roman publié', '--', *ARTIFACTS)
+        git('commit', '-m', 'Écrire : actualise la fiche du roman', '--', *ARTIFACTS)
     git('fetch', 'origin', 'main')
     if git('rev-list', '--count', 'HEAD..origin/main') != '0':
         raise ValueError('Le portfolio distant a changé : synchronisez votre branche avant de republier.')
@@ -181,9 +181,11 @@ def main():
             data = source_data(work)
             if args.publish and state.get('publishedVersion') == data['signature']:
                 return
-            if time.time() - max(data['source'].stat().st_mtime, data['blurb'].stat().st_mtime) < args.settle_seconds:
+            if time.time() - data['modified'] < args.settle_seconds:
                 return
             if args.publish:
+                if git('diff', '--name-only', 'origin/main', '--', 'scripts/sync_writing.py'):
+                    raise ValueError('Publication automatique suspendue pendant la modification de la synchronisation.')
                 check_git_state(state)
             if load_data().get('sourceVersion') != data['signature']:
                 state['generatedFiles'] = generate(data, work)

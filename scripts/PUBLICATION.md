@@ -5,10 +5,9 @@ Les données du tome publié proviennent exclusivement de l’ouvrage Écrire do
 dossier, du livre ou de la saga ne change pas cet identifiant.
 
 `sync_writing.py` lit le titre et le numéro de tome via les métadonnées canoniques
-d’Écrire, le résumé depuis `text/input/4eme_de_couverture.txt`, la couverture et le
-manuscrit complet. Il génère le PDF depuis ce manuscrit, sans réassembler ni
-modifier le texte de l’auteur. Les exports PDF et EPUB utilisent les frontières
-de sections de l’éditeur. Les anciennes URL publiques sont conservées pour les liens existants.
+d’Écrire, le genre, le résumé depuis `text/input/4eme_de_couverture.txt` et la
+couverture. Seules ces informations publiques déclenchent une mise à jour.
+Le manuscrit et les éditions intégrales PDF et EPUB restent dans l’espace privé.
 
 Sur l’accueil du portfolio, « Studio Verso Mundi » est l’unique entrée vers les
 œuvres. Sur le Web, `scripts/legacy-writing-links.js` redirige l’ancienne adresse
@@ -17,7 +16,10 @@ Ce lien reste accessible sans JavaScript.
 
 Conserver `ecrits.html` pour la consultation locale, la synchronisation et
 l’export du studio. Écrire y actualise uniquement la version du script de données.
-L’extrait `nul-n-ecrira-ma-fin.html`, ses ancres et le PDF gardent leurs adresses.
+L’extrait `nul-n-ecrira-ma-fin.html#prologue` donne accès aux deux premiers
+chapitres. L’ancre `#suite` mène à une demande de prélecture par e-mail.
+Après accord, l’auteur envoie l’EPUB en privé. L’ancienne adresse du PDF
+doit rester indisponible sur le portfolio et sur Verso Mundi.
 
 [Verso Mundi](https://versomundi.pages.dev/#les-yeux-de-minazac) présente le jeu
 Les Yeux de Minazac. Le portfolio conserve son affiche `img/lym-poster.png` pour
@@ -25,13 +27,13 @@ l’export du studio. Seul le site du jeu présente le roman. Les anciens signet
 du roman y renvoient toujours.
 
 À l’ouverture d’Écrire, le client de bureau lance une vérification toutes les
-30 secondes. Après stabilisation des fichiers, le PDF et les données modifiés
-sont publiés automatiquement sur `origin/main` du portfolio. GitHub Pages doit
-ensuite terminer son déploiement : ce n’est pas une diffusion instantanée.
-Le manuscrit privé et les autres changements Git ne sont jamais indexés.
+30 secondes. Après stabilisation des fichiers, la fiche et sa couverture
+sont publiées automatiquement sur `origin/main` du portfolio. GitHub Pages
+termine ensuite son déploiement. La publication sur Verso Mundi reste manuelle.
 
-Une erreur réseau, des changements indexés, une modification manuelle des
-fichiers du tome ou une branche divergente suspendent la publication et sont
+Une édition du roman retrouvée sur le site, une erreur réseau, des changements
+indexés, une modification manuelle des fichiers du tome ou du script de
+synchronisation et une branche divergente suspendent la publication et sont
 signalés dans les journaux du gestionnaire et dans `.publication-state.json`
 (non versionné). Les modifications locales non indexées en dehors des fichiers
 du tome sont conservées et la publication se poursuit. Une nouvelle tentative a
