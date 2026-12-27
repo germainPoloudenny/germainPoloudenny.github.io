@@ -269,9 +269,9 @@ video.media-frame { background: #111; }
 .pdf-action { width: 32px; height: 32px; }
 .pdf-action-logo { width: 32px; height: 32px; object-fit: contain; }
 .writing-hero { padding-bottom: 25px; }
-.game-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 400px)); gap: 30px; }
+.game-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 400px)); align-items: start; gap: 30px; }
 .game-account-card, .game-content { display: grid; justify-items: start; gap: 14px; }
-.game-logo { width: min(100%, 260px); height: auto; object-fit: contain; }
+.game-logo { width: auto; max-width: min(100%, 260px); height: 100px; object-fit: contain; }
 .game-account-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .game-id { padding: 6px 10px; font-size: 1rem; }
 .game-tag { color: var(--muted); }
