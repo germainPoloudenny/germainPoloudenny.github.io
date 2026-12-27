@@ -10,11 +10,19 @@ manuscrit complet. Il génère le PDF depuis ce manuscrit, sans réassembler ni
 modifier le texte de l’auteur. Les exports PDF et EPUB utilisent les frontières
 de sections de l’éditeur. Les anciennes URL publiques sont conservées pour les liens existants.
 
-Pour l’instant, seul le tome publié par Écrire figure sur la page des écrits.
-La présentation du projet Les Yeux de Minazac sur son propre site reste le seul
-emplacement prévu pour son roman. Le portfolio conserve la carte du jeu et
-redirige les anciens signets du roman vers le site du projet.
-Dans `ecrits.html`, la synchronisation actualise uniquement la version du script de données.
+Sur l’accueil du portfolio, « Studio Verso Mundi » est l’unique entrée vers les
+œuvres. Sur le Web, `scripts/legacy-writing-links.js` redirige l’ancienne adresse
+`ecrits.html` vers la fiche du tome sur Verso Mundi en suivant le lien de la page.
+Ce lien reste accessible sans JavaScript.
+
+Conserver `ecrits.html` pour la consultation locale, la synchronisation et
+l’export du studio. Écrire y actualise uniquement la version du script de données.
+L’extrait `nul-n-ecrira-ma-fin.html`, ses ancres et le PDF gardent leurs adresses.
+
+[Verso Mundi](https://versomundi.pages.dev/#les-yeux-de-minazac) présente le jeu
+Les Yeux de Minazac. Le portfolio conserve son affiche `img/lym-poster.png` pour
+l’export du studio. Seul le site du jeu présente le roman. Les anciens signets
+du roman y renvoient toujours.
 
 À l’ouverture d’Écrire, le client de bureau lance une vérification toutes les
 30 secondes. Après stabilisation des fichiers, le PDF et les données modifiés
