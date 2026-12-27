@@ -34,6 +34,7 @@
     <section class="panel writings-panel">
       <div class="panel-header">
         <h2>Mes écrits</h2>
+        <a href="https://versomundi.pages.dev/#les-esclaves-tome-1" class="paper-link">Le roman sur Verso Mundi</a>
       </div>
       <div class="writings-list" id="writings-list" aria-label="Liste des écrits">
         <p class="empty-state">Aucun écrit pour le moment.</p>
@@ -42,7 +43,7 @@
 
   </main>
 
-  <script src="scripts/legacy-writing-links.js"></script>
+  <script src="scripts/legacy-writing-links.js?v=7d0ef740ba47"></script>
   <script src="data/les-esclaves-astre-noir.js?v=36bf0eff4cdc8837c1432696"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -89,13 +90,6 @@
           genre: requiredWritingGenre('lesEsclaves'),
           pdf: `pdf/les-esclaves-t1-astre-noir.pdf?v=${requiredWritingValue('assetVersion')}`,
           backCover: requiredWritingValue('backCover')
-        },
-        {
-          id: 'lym-tome-1',
-          cover: 'img/lym-tome1.png?v=aee19b37e92c',
-          title: 'Les Yeux de Minazac - Tome 1',
-          genre: requiredWritingGenre('lym'),
-          backCover: 'En cours'
         }
       ];
       const writingsList = document.querySelector('#writings-list');
@@ -144,12 +138,6 @@
             </article>
           `;
         }).join('');
-
-        if (window.location.hash === '#lym-tome-1') {
-          const lymWriting = document.getElementById('lym-tome-1');
-          if (!lymWriting) throw new Error('Carte du roman Les Yeux de Minazac introuvable');
-          window.requestAnimationFrame(() => lymWriting.scrollIntoView({ block: 'start' }));
-        }
       }
 
       const revealTargets = document.querySelectorAll('.hero, .panel, .panel-header');
@@ -170,26 +158,6 @@
         el.style.setProperty('--reveal-delay', `${Math.min(index * 18, 120)}ms`);
         observer.observe(el);
       });
-    });
-  </script>
-  <script type="module">
-    import { createPictorialBlurSurface, DEFAULT_SCENE_PICTORIAL_LEVEL } from './scripts/pictorial-blur.js?v=ad05c7d';
-
-    document.addEventListener('DOMContentLoaded', () => {
-      const cover = document.querySelector('#lym-tome-1 .writing-cover');
-      if (cover) {
-        const surface = createPictorialBlurSurface();
-        function paintCover() {
-          const width = cover.clientWidth;
-          const height = cover.clientHeight;
-          if (width && height) {
-            cover.style.filter = surface.update(DEFAULT_SCENE_PICTORIAL_LEVEL, width, height);
-          }
-        }
-        if (cover.complete) paintCover();
-        else cover.addEventListener('load', paintCover, { once: true });
-        new ResizeObserver(paintCover).observe(cover);
-      }
     });
   </script>
 </body>

@@ -11,11 +11,13 @@ app.whenReady().then(async () => {
   try {
     await win.loadFile(path.resolve(__dirname, '../ecrits.html'));
     const info = await win.webContents.executeJavaScript(`(() => {
-      const card=document.querySelector('.writing-card');
-      return {title:card.querySelector('h3').textContent, blurb:card.querySelector('.writing-content p').textContent,
+      const cards=document.querySelectorAll('.writing-card');
+      const card=cards[0];
+      return {count:cards.length, title:card.querySelector('h3').textContent, blurb:card.querySelector('.writing-content p').textContent,
         expectedTitle:portfolioWritingData.title, expectedBlurb:portfolioWritingData.backCover,
         imageLoaded:card.querySelector('img').naturalWidth>0, pdf:card.querySelector('.pdf-action').href};
     })()`);
+    assert.equal(info.count, 1, 'Seul le tome publié par Écrire doit apparaître.');
     assert.equal(info.title, info.expectedTitle);
     assert.equal(info.blurb, info.expectedBlurb);
     assert.equal(info.imageLoaded, true);
