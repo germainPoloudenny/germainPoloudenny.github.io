@@ -21,10 +21,12 @@ chapitres. L’ancre `#suite` mène à une demande de prélecture par e-mail.
 Après accord, l’auteur envoie l’EPUB en privé. L’ancienne adresse du PDF
 doit rester indisponible sur le portfolio et sur Verso Mundi.
 
-[Verso Mundi](https://versomundi.pages.dev/#les-yeux-de-minazac) présente le jeu
+[Verso Mundi](https://versomundi.pages.dev/les-yeux-de-minazac/) présente le jeu
 Les Yeux de Minazac. Le portfolio conserve son affiche `img/lym-poster.png` pour
-l’export du studio. Seul le site du jeu présente le roman. Les anciens signets
-du roman y renvoient toujours.
+l’export du studio. Les anciens signets `ecrits.html#revillage-tome-1` et
+`ecrits.html#lym-tome-1` renvoient directement à la [présentation du roman](https://germainpoloudenny.github.io/Les-Yeux-de-Minazac/roman.html)
+sur le site du jeu. Après modification de `legacy-writing-links.js`, actualiser
+sa version dans `ecrits.html` avec les 12 premiers caractères de son SHA-256.
 
 À l’ouverture d’Écrire, le client de bureau lance une vérification toutes les
 30 secondes. Après stabilisation des fichiers, la fiche et sa couverture

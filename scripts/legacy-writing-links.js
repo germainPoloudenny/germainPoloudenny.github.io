@@ -2,7 +2,7 @@
 (() => {
   function followLegacyBookmark() {
     if (['#revillage-tome-1', '#lym-tome-1'].includes(window.location.hash)) {
-      window.location.replace('https://germainpoloudenny.github.io/Les-Yeux-de-Minazac/');
+      window.location.replace('https://germainpoloudenny.github.io/Les-Yeux-de-Minazac/roman.html');
       return;
     }
 
